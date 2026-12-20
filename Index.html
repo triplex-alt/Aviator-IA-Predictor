@@ -1,0 +1,695 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVIATOR PREDICTOR IA</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', monospace;
+}
+
+body {
+    min-height: 100vh;
+    background: #080d18;
+    background-image: radial-gradient(#1d2b40 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #00ff75;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.card {
+    background: #111827;
+    border: 1px solid #26354a;
+    border-radius: 20px;
+    padding: 28px 20px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,.5);
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden {
+    display: none !important;
+}
+
+.back {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #9ca3af;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 25px;
+}
+
+.back:hover {
+    color: #00ff75;
+}
+
+.logo {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border: 1px solid #00ff75;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 0 20px rgba(0,255,117,.15);
+}
+
+.subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #9ca3af;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 23px;
+    margin-bottom: 12px;
+    color: #00ff75;
+}
+
+.description {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #9ca3af;
+    margin-bottom: 25px;
+}
+
+.btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #00ff75;
+    color: #07111b;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn:hover {
+    background: #00d966;
+}
+
+.btn-orange {
+    background: #f59e0b;
+}
+
+.btn-orange:hover {
+    background: #d97706;
+}
+
+.bookmakers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.bookmaker {
+    min-height: 82px;
+    border: 1px solid #344256;
+    background: #0b1423;
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.bookmaker .symbol {
+    font-size: 21px;
+}
+
+.bookmaker:hover,
+.bookmaker.selected {
+    border-color: #00ff75;
+    background: #142c29;
+    box-shadow: 0 0 12px rgba(0,255,117,.15);
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #080d18;
+    border: 1px solid #344256;
+    border-radius: 10px;
+    color: #00ff75;
+    font-size: 15px;
+    text-align: center;
+    outline: none;
+}
+
+input:focus {
+    border-color: #00ff75;
+}
+
+.error {
+    color: #ef4444;
+    font-size: 12px;
+    margin-bottom: 14px;
+    display: none;
+}
+
+.signal-box {
+    margin: 24px 0;
+    padding: 25px;
+    background: #080d18;
+    border: 1px dashed #f59e0b;
+    border-radius: 12px;
+    font-size: 40px;
+    font-weight: bold;
+    color: #f59e0b;
+}
+
+.status {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 18px;
+}
+
+.selected-info {
+    color: #60a5fa;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.footer {
+    margin-top: 22px;
+    color: #64748b;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* PANNEAU DE MESSAGES */
+
+.chat-panel {
+    margin-top: 24px;
+    background: #080d18;
+    border: 1px solid #26354a;
+    border-radius: 14px;
+    padding: 18px 15px;
+    text-align: left;
+    overflow: hidden;
+}
+
+.chat-heading {
+    color: #9ca3af;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #26354a;
+    margin-bottom: 12px;
+}
+
+.chat-label {
+    color: #f59e0b;
+    font-size: 10px;
+    margin-left: 5px;
+}
+
+.chat-window {
+    height: 225px;
+    overflow: hidden;
+    position: relative;
+}
+
+.chat-track {
+    display: flex;
+    flex-direction: column;
+    animation: scrollMessages 35s linear infinite;
+}
+
+.chat-window:hover .chat-track {
+    animation-play-state: paused;
+}
+
+.chat-message {
+    min-height: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.chat-name {
+    color: #00ff75;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.chat-text {
+    color: #cbd5e1;
+}
+
+@keyframes scrollMessages {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-track {
+        animation: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ACCUEIL -->
+
+<div id="screen-home" class="card">
+
+    <div class="logo">⚡</div>
+    <div class="subtitle">SYSTÈME D'ANALYSE</div>
+    <h1>AVIATOR PREDICTOR IA</h1>
+
+    <p class="description">
+        Bienvenue sur votre espace d'analyse Aviator.
+        Continuez pour accéder à votre interface.
+    </p>
+
+    <button class="btn" onclick="showScreen('screen-bookmaker')">
+        CONTINUER POUR OBTENIR DES PRÉDICTIONS IA →
+    </button>
+
+    <div class="footer">INTERFACE DE DÉMONSTRATION</div>
+</div>
+
+
+<!-- CHOIX BOOKMAKER -->
+
+<div id="screen-bookmaker" class="card hidden">
+
+    <button class="back" onclick="showScreen('screen-home')">
+        ← Retour
+    </button>
+
+    <div class="logo">🎯</div>
+    <div class="subtitle">ÉTAPE 01 / 03</div>
+    <h1>Choisissez votre bookmaker</h1>
+
+    <p class="description">
+        Sélectionnez la plateforme sur laquelle vous utilisez Aviator.
+    </p>
+
+    <div class="bookmakers">
+
+        <button class="bookmaker" onclick="selectBookmaker('MelBet',this)">
+            <span class="symbol">🟡</span>MELBET
+        </button>
+
+        <button class="bookmaker" onclick="selectBookmaker('1xBet',this)">
+            <span class="symbol">🔵</span>1XBET
+        </button>
+
+        <button class="bookmaker" onclick="selectBookmaker('Betwinner',this)">
+            <span class="symbol">🟢</span>BETWINNER
+        </button>
+
+        <button class="bookmaker" onclick="selectBookmaker('1win',this)">
+            <span class="symbol">🔴</span>1WIN
+        </button>
+
+        <button class="bookmaker" onclick="selectBookmaker('Winwin',this)">
+            <span class="symbol">🟣</span>WINWIN
+        </button>
+
+        <button class="bookmaker" onclick="selectBookmaker('Autre',this)">
+            <span class="symbol">➕</span>AUTRE
+        </button>
+
+    </div>
+
+    <button class="btn" onclick="continueToId()">
+        CONTINUER →
+    </button>
+
+    <p id="book-error" class="error">
+        Veuillez choisir un bookmaker.
+    </p>
+
+    <div class="footer">SÉLECTION DE PLATEFORME</div>
+</div>
+
+
+<!-- IDENTIFIANT -->
+
+<div id="screen-id" class="card hidden">
+
+    <button class="back" onclick="showScreen('screen-bookmaker')">
+        ← Retour
+    </button>
+
+    <div class="logo">👤</div>
+    <div class="subtitle">ÉTAPE 02 / 03</div>
+    <h1>Identification</h1>
+
+    <p class="selected-info" id="selected-bookmaker"></p>
+
+    <p class="description">
+        Entrez votre identifiant pour continuer.
+    </p>
+
+    <input
+        type="text"
+        id="parieur-id"
+        placeholder="Entrez votre ID à 10 chiffres"
+        maxlength="10"
+        inputmode="numeric"
+        pattern="[0-9]{10}"
+        autocomplete="off"
+    >
+
+    <p id="id-error" class="error">
+        ID doit compter exactement 10 chiffres.
+    </p>
+
+    <button class="btn" onclick="saveParieurId()">
+        VALIDER MON IDENTIFIANT →
+    </button>
+
+    <div class="footer">VÉRIFICATION DE L'IDENTIFIANT</div>
+</div>
+
+
+<!-- CODE D'ACCÈS -->
+
+<div id="screen-code" class="card hidden">
+
+    <button class="back" onclick="showScreen('screen-id')">
+        ← Retour
+    </button>
+
+    <div class="logo">🔐</div>
+    <div class="subtitle">ÉTAPE 03 / 03</div>
+    <h1>Code d'accès</h1>
+
+    <p class="description">
+        Entrez votre code d'accès personnel à quatre chiffres.
+    </p>
+
+    <input
+        type="password"
+        id="access-code"
+        placeholder="••••"
+        maxlength="4"
+        inputmode="numeric"
+        autocomplete="off"
+    >
+
+    <p id="code-error" class="error">
+        Code incorrect. Veuillez réessayer.
+    </p>
+
+    <button class="btn" onclick="verifyCode()">
+        CONFIRMER →
+    </button>
+
+    <div class="footer">ACCÈS À L'INTERFACE</div>
+</div>
+
+
+<!-- ESPACE ANALYSE -->
+
+<div id="screen-predictor" class="card hidden">
+
+    <button class="back" onclick="showScreen('screen-code')">
+        ← Retour
+    </button>
+
+    <div class="subtitle">ESPACE D'ANALYSE</div>
+    <h1>AVIATOR PREDICTOR IA</h1>
+
+    <p class="selected-info" id="final-bookmaker"></p>
+
+    <p class="status">
+        Identifiant : <span id="display-id"></span>
+    </p>
+
+    <div class="signal-box" id="signal-display">
+        En attente...
+    </div>
+
+    <p id="signal-status" class="status">
+        Les résultats d'Aviator sont aléatoires et ne peuvent être prédits de manière fiable.
+    </p>
+
+    <button class="btn btn-orange" onclick="generateSignal()">
+        LANCER UNE DÉMONSTRATION
+    </button>
+
+    <!-- FLUX DE MESSAGES -->
+
+    <div class="chat-panel">
+
+        <div class="chat-heading">
+            FLUX VIP
+            <span class="chat-label">• FLUX DÉMO</span>
+        </div>
+
+        <div class="chat-window">
+
+            <div class="chat-track" id="chat-track">
+
+                <!-- Les messages sont générés en JavaScript -->
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        ANALYSE DE DÉMONSTRATION
+    </div>
+</div>
+
+</div>
+
+
+<script>
+
+let selectedBookmaker = "";
+let parieurId = "";
+
+
+/* NAVIGATION */
+
+function showScreen(screenId) {
+
+    document.querySelectorAll(".card").forEach(card => {
+        card.classList.add("hidden");
+    });
+
+    document.getElementById(screenId).classList.remove("hidden");
+}
+
+
+/* CHOIX BOOKMAKER */
+
+function selectBookmaker(name, element) {
+
+    selectedBookmaker = name;
+
+    document.querySelectorAll(".bookmaker").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+    document.getElementById("book-error").style.display = "none";
+}
+
+
+function continueToId() {
+
+    if (!selectedBookmaker) {
+        document.getElementById("book-error").style.display = "block";
+        return;
+    }
+
+    document.getElementById("selected-bookmaker").innerText =
+        "Bookmaker sélectionné : " + selectedBookmaker;
+
+    showScreen("screen-id");
+}
+
+
+/* VALIDATION ID */
+
+const idInput = document.getElementById("parieur-id");
+
+idInput.addEventListener("input", function() {
+
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+
+    document.getElementById("id-error").style.display = "none";
+});
+
+
+function saveParieurId() {
+
+    const value = idInput.value.trim();
+    const error = document.getElementById("id-error");
+
+    if (!/^[0-9]{10}$/.test(value)) {
+
+        error.innerText = "ID doit compter exactement 10 chiffres.";
+        error.style.display = "block";
+        return;
+    }
+
+    parieurId = value;
+
+    error.style.display = "none";
+
+    showScreen("screen-code");
+}
+
+
+/* CODE D'ACCÈS */
+
+function verifyCode() {
+
+    const code = document.getElementById("access-code").value;
+
+    if (code === "1971") {
+
+        document.getElementById("code-error").style.display = "none";
+
+        document.getElementById("display-id").innerText = parieurId;
+
+        document.getElementById("final-bookmaker").innerText =
+            "Plateforme : " + selectedBookmaker;
+
+        showScreen("screen-predictor");
+
+    } else {
+
+        document.getElementById("code-error").style.display = "block";
+
+    }
+}
+
+
+/* DÉMONSTRATION ALÉATOIRE */
+
+function generateSignal() {
+
+    const signal = document.getElementById("signal-display");
+    const status = document.getElementById("signal-status");
+
+    signal.innerText = "Analyse...";
+    status.innerText = "Démonstration en cours...";
+
+    setTimeout(() => {
+
+        const random = (Math.random() * (3.80 - 1.15) + 1.15).toFixed(2);
+
+        signal.innerText = random + "x";
+
+        status.innerText =
+            "Valeur aléatoire de démonstration. Elle ne prédit pas le prochain tour.";
+
+    }, 1500);
+}
+
+
+/* MESSAGES DU FLUX DE DÉMONSTRATION */
+
+const demoMessages = [
+    ["Duval237", "Interface de démonstration ouverte"],
+    ["Ladiva", "Simulation en cours"],
+    ["Ismaël", "Module de démonstration initialisé"],
+    ["Audrey", "Session de test disponible"],
+    ["Vaneck du sud", "Affichage du flux activé"],
+    ["Haudïgen", "Simulation enregistrée"],
+    ["Loïc", "Interface consultée"],
+    ["Catalina", "Nouvelle session de démonstration"],
+    ["Bruno", "Module de test prêt"],
+    ["Sandra", "Affichage actualisé"],
+    ["Georges", "Session de simulation ouverte"],
+    ["Robert", "Données de démonstration chargées"],
+    ["Cynthia", "Interface initialisée"],
+    ["Kouam", "Flux de test actif"],
+    ["Miguel", "Simulation terminée"],
+    ["Hector", "Session de démonstration prête"]
+];
+
+function createChatMessages() {
+
+    const track = document.getElementById("chat-track");
+
+    const allMessages = [...demoMessages, ...demoMessages];
+
+    allMessages.forEach(([name, message]) => {
+
+        const line = document.createElement("div");
+        line.className = "chat-message";
+
+        const username = document.createElement("span");
+        username.className = "chat-name";
+        username.textContent = name + " :";
+
+        const content = document.createElement("span");
+        content.className = "chat-text";
+        content.textContent = message;
+
+        line.appendChild(username);
+        line.appendChild(content);
+
+        track.appendChild(line);
+    });
+}
+
+createChatMessages();
+
+</script>
+
+</body>
+</html>
